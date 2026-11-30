@@ -50,8 +50,10 @@
 //! }
 //!
 //! // Use the future in a blocking context.
+//! # #[cfg(feature = "std")] {
 //! let future = wait_three_seconds();
 //! future.wait();
+//! # }
 //!
 //! // Use the future in a non-blocking context.
 //! futures_lite::future::block_on(async {
@@ -117,6 +119,7 @@ pub use event_listener;
 ///         /// A future that does something.
 ///         pub struct MyFutureWrapper(MyFuture => ());
 ///         /// Wait for it.
+/// #       #[cfg(feature = "std")]
 ///         pub wait();
 ///     }
 ///
@@ -131,8 +134,10 @@ pub use event_listener;
 /// use my_future::MyFutureWrapper;
 ///
 /// // Use the future in a blocking context.
+/// # #[cfg(feature = "std")] {
 /// let future = MyFutureWrapper::new();
 /// future.wait();
+/// # }
 ///
 /// // Use the future in a non-blocking context.
 /// futures_lite::future::block_on(async {
@@ -406,7 +411,7 @@ impl<F: EventListenerFuture + ?Sized> Future for FutureWrapper<F> {
 /// # #[cfg(not(target_family = "wasm"))] { // Blocking is unavailable on WASM
 /// use event_listener_strategy::{
 ///    event_listener::{Event, EventListener},
-///    EventListenerFuture, Strategy, Blocking, NonBlocking
+///    Strategy, NonBlocking
 /// };
 /// use std::pin::Pin;
 ///
@@ -415,12 +420,16 @@ impl<F: EventListenerFuture + ?Sized> Future for FutureWrapper<F> {
 /// }
 ///
 /// # futures_lite::future::block_on(async {
-/// // Block on the future.
 /// let ev = Event::new();
+///
+/// // Block on the future.
+/// # #[cfg(feature = "std")] {
+/// use event_listener_strategy::Blocking;
 /// let listener = ev.listen();
 /// ev.notify(1);
 ///
 /// wait_on(listener, &mut Blocking::default()).await;
+/// # }
 ///
 /// // Poll the future.
 /// let listener = ev.listen();
