@@ -201,7 +201,6 @@ macro_rules! easy_wrapper {
                 $(: $generics_bound)?
                 $(: ?$generics_unsized_bound)?
                 $(: $generics_lifetime_bound)?
-                $(= $generics_default)?
             ),*
         >)? $name $(<
             $( $lifetime ,)*
@@ -243,7 +242,6 @@ macro_rules! easy_wrapper {
                 $(: $generics_bound)?
                 $(: ?$generics_unsized_bound)?
                 $(: $generics_lifetime_bound)?
-                $(= $generics_default)?
             ),*
         >)? ::core::future::Future for $name $(
             <

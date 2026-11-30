@@ -52,10 +52,14 @@ fn easy_wrapper_generics() {
     }
 
     easy_wrapper! {
-        struct MyEasyWrapper2<T>(MyStrategy2<T> => T);
+        struct MyEasyWrapper2<T = u8>(MyStrategy2<T> => T);
         #[cfg(all(feature = "std", not(target_family = "wasm")))]
         wait();
     }
+
+    let _: MyEasyWrapper2 = MyEasyWrapper2::_new(MyStrategy2 {
+        _marker: PhantomData::<u8>,
+    });
 
     // Medium mode with lifetime.
     struct MyStrategylt<'a> {
