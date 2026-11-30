@@ -75,8 +75,7 @@ jobs:
         run: cargo check --all --all-features --all-targets --target wasm32-unknown-unknown
       - name: Test WASM
         run: wasm-pack test --headless --chrome
-        env:
-          CARGO_BUILD_TARGET: wasm32-unknown-unknown
+        if: matrix.target == ''
 
   msrv:
     runs-on: ubuntu-latest
