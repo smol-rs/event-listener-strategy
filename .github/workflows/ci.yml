@@ -62,7 +62,7 @@ jobs:
       - run: cargo build --all --all-features --all-targets
       - run: cargo test --all
       - run: cargo test --all --release
-      - run: cargo test --no-default-features --tests
+      - run: cargo test --no-default-features
       - run: cargo test --no-default-features --tests --release
       - run: cargo build -p event-listener-strategy --no-default-features
       - name: Install cargo-hack
