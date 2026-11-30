@@ -49,7 +49,7 @@
 //!     }
 //! }
 //!
-//! // With the default std feature, the caller can block.
+//! // Use the future in a blocking context.
 //! # #[cfg(feature = "std")] {
 //! let future = wait_three_seconds();
 //! future.wait();
@@ -133,7 +133,7 @@ pub use event_listener;
 ///
 /// use my_future::MyFutureWrapper;
 ///
-/// // With the default std feature, the caller can block.
+/// // Use the future in a blocking context.
 /// # #[cfg(feature = "std")] {
 /// let future = MyFutureWrapper::new();
 /// future.wait();
@@ -424,7 +424,7 @@ impl<F: EventListenerFuture + ?Sized> Future for FutureWrapper<F> {
 /// # futures_lite::future::block_on(async {
 /// let ev = Event::new();
 ///
-/// // With the default std feature, the caller can block.
+/// // Block on the future.
 /// # #[cfg(feature = "std")] {
 /// use event_listener_strategy::Blocking;
 /// let listener = ev.listen();
