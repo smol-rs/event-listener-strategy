@@ -9,7 +9,7 @@
 //! # Examples
 //!
 //! ```
-//! # #[cfg(not(target_family = "wasm"))] { // This example spawns a thread.
+//! # #[cfg(not(target_family = "wasm"))] { // EventListenerFuture::wait is unavailable on WASM
 //! use event_listener_strategy::{
 //!    event_listener::{Event, EventListener},
 //!    EventListenerFuture, FutureWrapper, Strategy
