@@ -228,8 +228,7 @@ macro_rules! easy_wrapper {
             $(#[$wait_meta])*
             #[inline]
             $wait_vis fn wait(self) -> $output {
-                use $crate::EventListenerFuture;
-                self._inner.into_inner().wait()
+                $crate::EventListenerFuture::wait(self._inner.into_inner())
             }
 
             pub(crate) fn poll_with_strategy<'__strategy, __S: $crate::Strategy<'__strategy>>(
@@ -237,7 +236,11 @@ macro_rules! easy_wrapper {
                 strategy: &mut __S,
                 context: &mut __S::Context,
             ) -> ::core::task::Poll<$output> {
-                self.project()._inner.get_pin_mut().poll_with_strategy(strategy, context)
+                $crate::EventListenerFuture::poll_with_strategy(
+                    self.project()._inner.get_pin_mut(),
+                    strategy,
+                    context,
+                )
             }
         }
 
@@ -268,7 +271,7 @@ macro_rules! easy_wrapper {
                 self: ::core::pin::Pin<&mut Self>,
                 context: &mut ::core::task::Context<'_>
             ) -> ::core::task::Poll<Self::Output> {
-                self.project()._inner.poll(context)
+                ::core::future::Future::poll(self.project()._inner, context)
             }
         }
     };

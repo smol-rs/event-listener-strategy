@@ -2,8 +2,13 @@
 
 #![allow(clippy::multiple_bound_locations)]
 
-use event_listener_strategy::{easy_wrapper, EventListenerFuture, Strategy};
-use std::{marker::PhantomData, pin::Pin, task::Poll};
+use event_listener_strategy::{easy_wrapper, EventListenerFuture, NonBlocking, Strategy};
+use std::{
+    future::Future,
+    marker::PhantomData,
+    pin::Pin,
+    task::{Context, Poll, RawWaker, RawWakerVTable, Waker},
+};
 
 #[cfg(target_family = "wasm")]
 use wasm_bindgen_test::wasm_bindgen_test as test;
@@ -112,4 +117,73 @@ fn easy_wrapper_generics() {
         #[cfg(all(feature = "std", not(target_family = "wasm")))]
         wait();
     }
+}
+
+#[test]
+fn easy_wrapper_hygiene() {
+    mod scope {
+        mod inner {
+            use event_listener_strategy::{EventListenerFuture, Strategy};
+            use std::{pin::Pin, task::Poll};
+
+            pub(super) struct Inner(pub(super) usize);
+
+            impl EventListenerFuture for Inner {
+                type Output = usize;
+
+                fn poll_with_strategy<'a, S: Strategy<'a>>(
+                    self: Pin<&mut Self>,
+                    _strategy: &mut S,
+                    _context: &mut S::Context,
+                ) -> Poll<Self::Output> {
+                    Poll::Ready(self.0)
+                }
+            }
+        }
+
+        #[no_implicit_prelude]
+        pub(super) mod wrapper {
+            #[allow(dead_code)]
+            trait EventListenerFuture {
+                fn wait(self);
+            }
+
+            ::event_listener_strategy::easy_wrapper! {
+                pub(crate) struct HygienicWrapper(super::inner::Inner => usize);
+                #[cfg(all(feature = "std", not(target_family = "wasm")))]
+                pub(crate) wait();
+            }
+
+            impl HygienicWrapper {
+                pub(crate) fn new(value: usize) -> Self {
+                    Self::_new(super::inner::Inner(value))
+                }
+            }
+        }
+    }
+
+    fn noop_waker() -> Waker {
+        unsafe fn clone(_: *const ()) -> RawWaker {
+            RAW
+        }
+        unsafe fn noop(_: *const ()) {}
+        const VTABLE: RawWakerVTable = RawWakerVTable::new(clone, noop, noop, noop);
+        const RAW: RawWaker = RawWaker::new(std::ptr::null(), &VTABLE);
+        unsafe { Waker::from_raw(RAW) }
+    }
+
+    #[cfg(all(feature = "std", not(target_family = "wasm")))]
+    assert_eq!(scope::wrapper::HygienicWrapper::new(7).wait(), 7);
+
+    let waker = noop_waker();
+    let mut cx = Context::from_waker(&waker);
+
+    let mut fut = scope::wrapper::HygienicWrapper::new(11);
+    assert_eq!(
+        Pin::new(&mut fut).poll_with_strategy(&mut NonBlocking::default(), &mut cx),
+        Poll::Ready(11),
+    );
+
+    let mut fut = scope::wrapper::HygienicWrapper::new(42);
+    assert_eq!(Future::poll(Pin::new(&mut fut), &mut cx), Poll::Ready(42));
 }
