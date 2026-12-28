@@ -123,11 +123,11 @@ mod easy_wrapper_hygiene {
         type Output = ();
 
         fn poll_with_strategy<'a, S: event_listener_strategy::Strategy<'a>>(
-            self: std::pin::Pin<&mut Self>,
+            self: core::pin::Pin<&mut Self>,
             _strategy: &mut S,
             _context: &mut S::Context,
-        ) -> std::task::Poll<()> {
-            std::task::Poll::Ready(())
+        ) -> core::task::Poll<()> {
+            core::task::Poll::Ready(())
         }
     }
 
