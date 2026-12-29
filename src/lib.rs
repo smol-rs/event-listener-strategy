@@ -515,7 +515,7 @@ impl Strategy<'_> for Blocking {
     #[inline]
     fn wait(&mut self, evl: EventListener) -> Self::Future {
         evl.wait();
-        Ready { _private: () }
+        core::future::ready(())
     }
 
     #[inline]
@@ -532,23 +532,9 @@ impl Strategy<'_> for Blocking {
     }
 }
 
-/// A future that is always ready.
-#[cfg(feature = "std")]
+#[cfg(all(feature = "std", not(target_family = "wasm")))]
 #[doc(hidden)]
-#[derive(Debug, Clone)]
-pub struct Ready {
-    _private: (),
-}
-
-#[cfg(feature = "std")]
-impl Future for Ready {
-    type Output = ();
-
-    #[inline]
-    fn poll(self: Pin<&mut Self>, _context: &mut Context<'_>) -> Poll<Self::Output> {
-        Poll::Ready(())
-    }
-}
+pub type Ready = core::future::Ready<()>;
 
 #[test]
 fn send_and_sync() {
