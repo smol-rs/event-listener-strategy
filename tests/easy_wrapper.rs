@@ -113,3 +113,30 @@ fn easy_wrapper_generics() {
         wait();
     }
 }
+
+// Only has to compile: the macro must not rely on any trait or prelude item being in scope.
+#[allow(dead_code)]
+mod easy_wrapper_hygiene {
+    pub struct Inner;
+
+    impl event_listener_strategy::EventListenerFuture for Inner {
+        type Output = ();
+
+        fn poll_with_strategy<'a, S: event_listener_strategy::Strategy<'a>>(
+            self: core::pin::Pin<&mut Self>,
+            _strategy: &mut S,
+            _context: &mut S::Context,
+        ) -> core::task::Poll<()> {
+            core::task::Poll::Ready(())
+        }
+    }
+
+    #[no_implicit_prelude]
+    mod wrapper {
+        ::event_listener_strategy::easy_wrapper! {
+            pub(crate) struct HygienicWrapper(super::Inner => ());
+            #[cfg(all(feature = "std", not(target_family = "wasm")))]
+            pub(crate) wait();
+        }
+    }
+}
