@@ -20,13 +20,14 @@ boilerplate to be duplicated. This crate aims to reduce that boilerplate by prov
 # Examples
 
 ```rust
-use event_listener::{Event, EventListener};
-use event_listener_strategy::{EventListenerFuture, FutureWrapper, Strategy};
+use event_listener_strategy::{
+    event_listener::{Event, EventListener},
+    EventListenerFuture, FutureWrapper, Strategy,
+};
 
 use std::pin::Pin;
 use std::task::Poll;
 use std::thread;
-use std::sync::Arc;
 
 // A future that waits three seconds for an event to be fired.
 fn wait_three_seconds() -> WaitThreeSeconds {
@@ -38,22 +39,22 @@ fn wait_three_seconds() -> WaitThreeSeconds {
         event.notify(1);
     });
 
-    WaitThreeSeconds { listener }
+    WaitThreeSeconds { listener: Some(listener) }
 }
 
 struct WaitThreeSeconds {
-    listener: Pin<Box<EventListener>>,
+    listener: Option<EventListener>,
 }
 
 impl EventListenerFuture for WaitThreeSeconds {
     type Output = ();
 
     fn poll_with_strategy<'a, S: Strategy<'a>>(
-        mut self: Pin<&'a mut Self>,
+        mut self: Pin<&mut Self>,
         strategy: &mut S,
         context: &mut S::Context,
     ) -> Poll<Self::Output> {
-        strategy.poll(self.listener.as_mut(), context)
+        strategy.poll(&mut self.listener, context)
     }
 }
 
