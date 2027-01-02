@@ -31,7 +31,7 @@ use std::sync::Arc;
 // A future that waits three seconds for an event to be fired.
 fn wait_three_seconds() -> WaitThreeSeconds {
     let event = Event::new();
-    let listener = event.listen();
+    let listener = Some(event.listen());
 
     thread::spawn(move || {
         thread::sleep(std::time::Duration::from_secs(3));
@@ -42,18 +42,18 @@ fn wait_three_seconds() -> WaitThreeSeconds {
 }
 
 struct WaitThreeSeconds {
-    listener: Pin<Box<EventListener>>,
+    listener: Option<EventListener>,
 }
 
 impl EventListenerFuture for WaitThreeSeconds {
     type Output = ();
 
     fn poll_with_strategy<'a, S: Strategy<'a>>(
-        mut self: Pin<&'a mut Self>,
+        mut self: Pin<&mut Self>,
         strategy: &mut S,
         context: &mut S::Context,
     ) -> Poll<Self::Output> {
-        strategy.poll(self.listener.as_mut(), context)
+        strategy.poll(&mut self.listener, context)
     }
 }
 
