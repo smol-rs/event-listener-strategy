@@ -20,26 +20,25 @@ boilerplate to be duplicated. This crate aims to reduce that boilerplate by prov
 # Examples
 
 ```rust
-use event_listener_strategy::{
-    event_listener::{Event, EventListener},
-    EventListenerFuture, FutureWrapper, Strategy,
-};
+use event_listener::{Event, EventListener};
+use event_listener_strategy::{EventListenerFuture, FutureWrapper, Strategy};
 
 use std::pin::Pin;
 use std::task::Poll;
 use std::thread;
+use std::sync::Arc;
 
 // A future that waits three seconds for an event to be fired.
 fn wait_three_seconds() -> WaitThreeSeconds {
     let event = Event::new();
-    let listener = event.listen();
+    let listener = Some(event.listen());
 
     thread::spawn(move || {
         thread::sleep(std::time::Duration::from_secs(3));
         event.notify(1);
     });
 
-    WaitThreeSeconds { listener: Some(listener) }
+    WaitThreeSeconds { listener }
 }
 
 struct WaitThreeSeconds {
